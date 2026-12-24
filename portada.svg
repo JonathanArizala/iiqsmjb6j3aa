@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+  <rect width="400" height="180" fill="#123b38"/>
+  <circle cx="310" cy="55" r="32" fill="#f4e9c1"/>
+  <path d="M0 180V140l60-30 45 28 70-45 80 60 60-35 85 40v22z" fill="#0b2624"/>
+  <!-- ninja original: capucha azul y bufanda verde -->
+  <path d="M112 112q-45 -4 -80 18q35 -2 52 6q-18 8-26 22q35-24 66-26z" fill="#55c8ac"/>
+  <path d="M108 180q4-58 52-58t52 58z" fill="#24385c"/>
+  <circle cx="160" cy="82" r="44" fill="#2f4a78"/>
+  <path d="M121 76q39-14 78 0v20q-39 12-78 0z" fill="#f1c7a2"/>
+  <ellipse cx="145" cy="85" rx="5" ry="6" fill="#14201c"/>
+  <ellipse cx="175" cy="85" rx="5" ry="6" fill="#14201c"/>
+  <path d="M136 73l18 5M184 73l-18 5" stroke="#14201c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M122 110q38 20 76 0l-6 16q-32 14-64 0z" fill="#55c8ac"/>
+</svg>

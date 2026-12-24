@@ -1,6 +1,6 @@
 // Guarda la app (no los datos) para que funcione sin internet.
 const CACHE = 'cuentas-casa-app';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'xls.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'xls.js', 'manifest.webmanifest', 'portada.svg','icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

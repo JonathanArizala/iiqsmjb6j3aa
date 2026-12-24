@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- La app no puede conectarse a ningún sitio externo -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f5c4d">
-<title>Cuentas de casa</title>
+<meta name="theme-color" content="#0f6e5a">
+<title>Jonathan</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <button id="prev" aria-label="Mes anterior">‹</button>
-  <input type="month" id="month" aria-label="Mes">
-  <button id="next" aria-label="Mes siguiente">›</button>
-  <button id="openSettings" aria-label="Ajustes">⚙</button>
+  <button id="back" class="icon" aria-label="Volver">‹</button>
+  <h1 id="title"></h1>
+  <button id="gear" class="icon" aria-label="Ajustes">⚙</button>
 </header>
 <main id="view"></main>
-<nav>
-  <button data-tab="resumen">Resumen</button>
-  <button data-tab="gastos">Gastos</button>
-  <button data-tab="conjunta">Conjunta</button>
-  <button data-tab="inversiones">Inversiones</button>
+<nav id="nav">
+  <button data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Inicio</button>
+  <button data-tab="gastos"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Gastos</button>
+  <button data-tab="importar"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 15v5h14v-5"/></svg>Importar<b id="badge"></b></button>
+  <button data-tab="conjunta"><svg viewBox="0 0 24 24"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6"/></svg>Conjunta</button>
+  <button data-tab="inversiones"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-4 3 3 5-6"/></svg>Inversión</button>
 </nav>
 <div id="toast" role="status"></div>
 <script src="xls.js"></script>
