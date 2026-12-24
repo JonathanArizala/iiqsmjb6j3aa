@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- La app no puede conectarse a ningún sitio externo -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f5c4d">
+<title>Cuentas de casa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="prev" aria-label="Mes anterior">‹</button>
+  <input type="month" id="month" aria-label="Mes">
+  <button id="next" aria-label="Mes siguiente">›</button>
+  <button id="openSettings" aria-label="Ajustes">⚙</button>
+</header>
+<main id="view"></main>
+<nav>
+  <button data-tab="resumen">Resumen</button>
+  <button data-tab="gastos">Gastos</button>
+  <button data-tab="conjunta">Conjunta</button>
+  <button data-tab="inversiones">Inversiones</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="xls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
