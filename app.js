@@ -335,6 +335,12 @@ function render() {
   const [name, param] = route;
   const [title, html] = (screens[name] || screens.inicio)(param);
   $('#title').textContent = title;
+  // Bajo tu nombre: cuándo cambiaste por última vez el dinero que tienes
+  if (name === 'inicio' && state.updated) {
+    const small = document.createElement('small');
+    small.textContent = day(state.updated);
+    $('#title').append(small);
+  }
   view.innerHTML = html;
   const tabs = ['inicio', 'gastos', 'importar', 'conjunta', 'inversiones'];
   const isTab = tabs.includes(name);
@@ -521,7 +527,7 @@ view.addEventListener('click', e => {
     const t = state.tx.find(x => x.id === ui.last.id);
     if (t) { t.cat = ''; t.amount = ui.last.amount; ui.skipped.delete(t.id); }
     ui.last = null;
-  } else if (act === 'useBalance') { state.balance = ui.found; ui.found = null; toast('Saldo actualizado.'); }
+  } else if (act === 'useBalance') { state.balance = ui.found; state.updated = today(); ui.found = null; toast('Saldo actualizado.'); }
   else if (act === 'delTx') {
     if (!confirm('¿Borrar este movimiento?')) return;
     state.tx = state.tx.filter(t => t.id !== button.closest('form').dataset.id);
@@ -529,6 +535,7 @@ view.addEventListener('click', e => {
   } else if (act === 'delProduct') {
     if (!confirm('¿Eliminar la inversión y su historial?')) return;
     state.products = state.products.filter(p => p.id !== button.dataset.id);
+    state.updated = today();
     for (const m of Object.values(state.months)) delete m.inv?.[button.dataset.id];
     save(); return history.back();
   } else if (act === 'noCover') localStorage.removeItem(COVER);
@@ -565,7 +572,7 @@ view.addEventListener('submit', e => {
   // El saldo solo cambia de fecha si cambia la cifra
   const saveBalance = date => {
     const amount = num(f.amount);
-    if (amount !== null && amount !== state.balance?.amount) state.balance = { amount, date };
+    if (amount !== null && amount !== state.balance?.amount) { state.balance = { amount, date }; state.updated = today(); }
   };
   const setStart = () => { state.start = f.start; month = [today(), f.start].sort()[1].slice(0, 7); };
   // Las inversiones de partida se apuntan en el mes anterior al inicio
@@ -582,6 +589,7 @@ view.addEventListener('submit', e => {
   } else if (form.id === 'newProduct') {
     const id = uid(), data = editMonth(startMonth());
     state.products.push({ id, name: f.name.trim(), type: f.type });
+    state.updated = today();
     (data.inv = data.inv || {})[id] = { put: money('put'), val: num(f.val) ?? money('put') };
     back = route[0] === 'producto-nuevo';
   } else if (form.id === 'product') {
@@ -590,6 +598,7 @@ view.addEventListener('submit', e => {
     if (put === null || val === null) return toast('Rellena las dos cifras.');
     const data = editMonth(month);
     (data.inv = data.inv || {})[form.dataset.id] = { put, val };
+    state.updated = today();
     toast('Guardado.');
   } else if (form.id === 'balance') { saveBalance(today()); back = true; }
   else if (form.id === 'income') {
