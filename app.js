@@ -1,7 +1,7 @@
 'use strict';
 // Todos los datos viven SOLO en el almacenamiento del navegador de este móvil.
 const KEY = 'cuentas-casa-v1';
-const COVER = 'cuentas-casa-portada'; // imagen de portada elegida por ti
+const HIDE = 'cuentas-casa-oculto'; // ¿cifras ocultas en la pantalla principal?
 const IGNORE = 'ignore';
 // Movimientos que no son gasto (pago y recarga de la tarjeta): se contarían dos veces
 const CARD_PAYMENT = /TARJ\.?\s*CRDTO|PAGO RECIBO \d|ABONO EN TARJETA|TRASPASO A \d{12,}/i;
@@ -123,10 +123,6 @@ const card = html => html ? `<div class="card">${html}</div>` : '';
 const hero = (label, value, cls = '') => `<div class="hero"><small>${label}</small><strong class="${cls}">${value}</strong></div>`;
 const input = (label, name, value, extra = 'inputmode="decimal"') => `<label>${label}<input name="${name}" value="${value}" ${extra}></label>`;
 const months = () => `<div class="months"><button class="icon" data-act="prev" aria-label="Mes anterior">‹</button><strong>${monthName(month)}</strong><button class="icon" data-act="next" aria-label="Mes siguiente">›</button></div>`;
-const cover = () => {
-  const own = localStorage.getItem(COVER);
-  return `<img class="cover" alt="" src="${own && own.startsWith('data:image/') ? esc(own) : 'portada.svg'}">`;
-};
 const chart = values => {
   const max = Math.max(1, ...values);
   return `<svg class="chart" viewBox="0 0 ${values.length * 20} 100" preserveAspectRatio="none">${values.map((v, i) =>
@@ -140,6 +136,8 @@ const newProductForm = `<form id="newProduct" class="card pad">
   <button class="plain">Añadir inversión</button></form>`;
 const catInputs = () => state.cats.map(c => `<div class="row">${input('Apartado', 'name_' + c.id, esc(c.name), '')}${input('%', 'pct_' + c.id, field(c.pct))}</div>`).join('');
 
+const eyeIcon = closed => `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${closed ? '<path d="M4 4l16 16"/>' : ''}</svg>`;
+
 // ---------- pantallas: [título, contenido] ----------
 const screens = {
   inicio() {
@@ -147,12 +145,17 @@ const screens = {
     const month0 = [today(), state.start].sort()[1].slice(0, 7);
     const left = ocio(month0).left;
     const backupOld = state.tx.length && (!state.lastBackup || Date.now() - state.lastBackup > 30 * 864e5);
+    // Con el ojo cerrado no se enseña ninguna cifra (se recuerda al volver a abrir)
+    const hidden = localStorage.getItem(HIDE) === '1';
+    const show = n => hidden ? '*****' : eur(n);
     const groups = TYPES.filter(t => inv.items.some(p => p.type === t))
-      .map(t => line(t, eur(sum(inv.items.filter(p => p.type === t).map(p => p.val))), 'tipo/' + TYPES.indexOf(t))).join('');
-    return ['Jonathan', `${cover()}
-      ${hero('Tienes en total', eur(round(account + inv.val)))}
-      ${card(line('Cuenta', eur(account), 'saldo') + groups)}
-      <button class="ocio" data-go="ocio"><span>Ocio disponible</span><strong class="${sign(left)}">${eur(left)}</strong></button>
+      .map(t => line(t, show(sum(inv.items.filter(p => p.type === t).map(p => p.val))), 'tipo/' + TYPES.indexOf(t))).join('');
+    return ['Jonathan', `
+      <div class="hero"><small>Tienes en total</small>
+        <div class="total"><strong>${show(round(account + inv.val))}</strong>
+        <button class="icon eye" data-act="eye" aria-label="${hidden ? 'Mostrar cifras' : 'Ocultar cifras'}">${eyeIcon(hidden)}</button></div></div>
+      ${card(line('Cuenta', show(account), 'saldo') + groups)}
+      <button class="ocio" data-go="ocio"><span>Ocio disponible</span><strong class="${hidden ? '' : sign(left)}">${show(left)}</strong></button>
       ${backupOld ? card(line('Haz una copia de seguridad', '', 'copia')) : ''}`];
   },
 
@@ -278,7 +281,7 @@ const screens = {
 
   ajustes() {
     return ['Ajustes', `${card(line('Nombres y apartados', '', 'apartados') + line('Punto de partida', '', 'partida') +
-      line('Imagen de portada', '', 'portada') + line('Copia de seguridad', '', 'copia'))}`];
+      line('Copia de seguridad', '', 'copia'))}`];
   },
 
   apartados() {
@@ -293,12 +296,6 @@ const screens = {
       ${input('Saldo de tu cuenta (€)', 'amount', field(state.balance?.amount))}
       ${input('Ocio acumulado (€)', 'carry', field(state.carry))}
       <button class="primary">Guardar</button></form>`];
-  },
-
-  portada() {
-    return ['Portada', `${cover()}
-      <label class="card pad">Elegir imagen del móvil<input type="file" id="coverFile" accept="image/*"></label>
-      <button class="plain" data-act="noCover">Volver al ninja</button>`];
   },
 
   copia() {
@@ -428,20 +425,6 @@ async function importFiles(files) {
   toast(added ? `${added} movimientos nuevos.` : `Nada nuevo desde el ${day(state.start)}.`);
 }
 
-// ---------- imagen de portada (se queda en el móvil) ----------
-async function setCover(file) {
-  try {
-    const image = await createImageBitmap(file);
-    const scale = Math.min(1, 900 / image.width);
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width * scale;
-    canvas.height = image.height * scale;
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    localStorage.setItem(COVER, canvas.toDataURL('image/jpeg', 0.85));
-    render();
-  } catch { toast('No se puede usar esa imagen.'); }
-}
-
 // ---------- copia de seguridad cifrada ----------
 const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -538,7 +521,7 @@ view.addEventListener('click', e => {
     state.updated = today();
     for (const m of Object.values(state.months)) delete m.inv?.[button.dataset.id];
     save(); return history.back();
-  } else if (act === 'noCover') localStorage.removeItem(COVER);
+  } else if (act === 'eye') localStorage.setItem(HIDE, localStorage.getItem(HIDE) === '1' ? '0' : '1');
   else if (act === 'step4') ui.step = 4;
   else if (act === 'export') return exportBackup();
   save(); render();
@@ -548,7 +531,6 @@ view.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'bank') importFiles([...el.files]);
   if (el.id === 'restore') restoreBackup(el.files[0]);
-  if (el.id === 'coverFile') setCover(el.files[0]);
 });
 
 view.addEventListener('submit', e => {
